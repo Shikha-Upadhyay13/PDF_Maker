@@ -2,6 +2,8 @@
 
 Paste a Hindi letter, translate it into English with Groq’s free API, edit the draft, and download a Times-style A4 PDF.
 
+Live app: [https://pdf-maker-bay.vercel.app](https://pdf-maker-bay.vercel.app)
+
 ## Setup
 
 1. Install dependencies:
