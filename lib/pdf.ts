@@ -10,8 +10,10 @@ const FONT_ITALIC = join(FONT_DIR, "Tinos-Italic.ttf");
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
 const MARGIN = 72;
+const FOOTER_ROOM = 36;
 const FONT_SIZE = 12;
-const LINE_GAP = 4;
+const LINE_GAP = 3;
+const BLANK_LINE_HEIGHT = 14;
 
 function assertFonts() {
   for (const file of [FONT_REGULAR, FONT_BOLD, FONT_ITALIC]) {
@@ -25,7 +27,9 @@ function sanitizeForFont(text: string): string {
   return text
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function collectPdfBuffer(doc: PDFKit.PDFDocument): Promise<Buffer> {
@@ -37,8 +41,50 @@ function collectPdfBuffer(doc: PDFKit.PDFDocument): Promise<Buffer> {
   });
 }
 
+function contentBottom(doc: PDFKit.PDFDocument) {
+  return doc.page.height - doc.page.margins.bottom;
+}
+
+function writeBlankLine(doc: PDFKit.PDFDocument) {
+  const nextY = doc.y + BLANK_LINE_HEIGHT;
+  if (nextY > contentBottom(doc)) {
+    doc.addPage();
+    return;
+  }
+  doc.y = nextY;
+}
+
+function writeFooter(
+  doc: PDFKit.PDFDocument,
+  pageIndex: number,
+  pageCount: number,
+  contentWidth: number,
+) {
+  const previousBottom = doc.page.margins.bottom;
+  // Footers sit in the reserved bottom band. Zero the margin so PDFKit
+  // does not invent a new blank page when drawing there.
+  doc.page.margins.bottom = 0;
+
+  doc
+    .font("Tinos")
+    .fontSize(9)
+    .fillColor("#666666")
+    .text(
+      `Page ${pageIndex + 1} of ${pageCount}`,
+      MARGIN,
+      A4_HEIGHT - 40,
+      {
+        width: contentWidth,
+        align: "center",
+        lineBreak: false,
+      },
+    );
+
+  doc.page.margins.bottom = previousBottom;
+}
+
 export async function buildLetterPdf(english: string): Promise<Buffer> {
-  const body = sanitizeForFont(english).trim();
+  const body = sanitizeForFont(english);
   if (!body) {
     throw new Error("Paste English text before downloading a PDF.");
   }
@@ -48,15 +94,16 @@ export async function buildLetterPdf(english: string): Promise<Buffer> {
   const doc = new PDFDocument({
     size: "A4",
     bufferPages: true,
+    autoFirstPage: true,
     margins: {
       top: MARGIN,
-      bottom: MARGIN,
+      bottom: MARGIN + FOOTER_ROOM,
       left: MARGIN,
       right: MARGIN,
     },
     info: {
       Title: "Letter",
-      Author: "PDF Maker",
+      Author: "Patra",
     },
   });
 
@@ -72,13 +119,17 @@ export async function buildLetterPdf(english: string): Promise<Buffer> {
 
   for (const line of lines) {
     if (line.trim() === "") {
-      doc.moveDown(0.7);
+      writeBlankLine(doc);
       continue;
     }
 
+    // Short lines (dates, salutations, closings) look better left-aligned.
+    // Justify only longer paragraph lines.
+    const align = line.trim().length < 48 ? "left" : "justify";
+
     doc.text(line, {
       width: contentWidth,
-      align: "justify",
+      align,
       lineGap: LINE_GAP,
       paragraphGap: 0,
     });
@@ -87,17 +138,7 @@ export async function buildLetterPdf(english: string): Promise<Buffer> {
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
     doc.switchToPage(range.start + i);
-    doc.save();
-    doc
-      .font("Tinos")
-      .fontSize(9)
-      .fillColor("#666666")
-      .text(`Page ${i + 1} of ${range.count}`, MARGIN, A4_HEIGHT - 48, {
-        width: contentWidth,
-        align: "center",
-        lineBreak: false,
-      });
-    doc.restore();
+    writeFooter(doc, i, range.count, contentWidth);
   }
 
   doc.end();
