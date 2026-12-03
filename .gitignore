@@ -42,3 +42,4 @@ next-env.d.ts
 
 # temp
 pdf-maker-tmp/
+tmp-letter.pdf
