@@ -1,15 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #1c1917;
-  --muted: #57534e;
-  --paper: #f7f3ec;
-  --panel: #fffdf8;
-  --line: #d6d0c4;
-  --accent: #0f4c5c;
-  --accent-soft: #d7ebe7;
+  --ink: #10233a;
+  --ink-soft: #2a4058;
+  --muted: #5b6b7c;
+  --paper: #e8eef4;
+  --panel: #f7fafc;
+  --sheet: #ffffff;
+  --line: #c9d5e1;
+  --accent: #0d6e6e;
+  --accent-deep: #0a5555;
+  --accent-soft: #d7efef;
+  --warn: #8a4b12;
+  --warn-soft: #fff1df;
   --danger: #9f1239;
   --danger-soft: #fce7ef;
+  --shadow: 0 18px 40px rgba(16, 35, 58, 0.08);
+  --radius-lg: 1.25rem;
+  --radius-md: 0.9rem;
 }
 
 * {
@@ -25,16 +33,20 @@ body {
 body {
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, rgba(15, 76, 92, 0.08), transparent 40%),
-    linear-gradient(180deg, #efe8dc 0%, var(--paper) 45%, #ebe4d7 100%);
-  font-family: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino,
-    serif;
+    radial-gradient(ellipse 80% 55% at 10% -10%, rgba(13, 110, 110, 0.16), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(16, 35, 58, 0.1), transparent 50%),
+    linear-gradient(165deg, #d9e4ee 0%, var(--paper) 42%, #dfe7ef 100%);
+  font-family: var(--font-ui), "Avenir Next", "Segoe UI", sans-serif;
 }
 
 button,
 textarea,
 input {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 button:disabled {
@@ -44,4 +56,66 @@ button:disabled {
 
 textarea {
   resize: vertical;
+}
+
+.brand-mark {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+}
+
+.hindi-field {
+  font-family: var(--font-hindi), "Noto Sans Devanagari", sans-serif;
+}
+
+.sheet {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 250, 252, 0.98)),
+    repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      rgba(201, 213, 225, 0.35) 28px
+    );
+  background-attachment: local;
+  box-shadow: var(--shadow);
+}
+
+.fade-up {
+  animation: fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade-up-delay {
+  animation: fade-up 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.pulse-soft {
+  animation: pulse-soft 1.2s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .fade-up-delay,
+  .pulse-soft {
+    animation: none;
+  }
 }

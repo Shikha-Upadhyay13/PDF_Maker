@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
-import { Source_Serif_4 } from "next/font/google";
+import { Fraunces, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 
-const sourceSerif = Source_Serif_4({
+const display = Fraunces({
   subsets: ["latin"],
-  variable: "--font-source-serif",
+  variable: "--font-display",
+  display: "swap",
+});
+
+const ui = Manrope({
+  subsets: ["latin"],
+  variable: "--font-ui",
+  display: "swap",
+});
+
+const hindi = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-hindi",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Letter PDF Maker",
+  title: "Patra — Hindi letter to English PDF",
   description: "Translate Hindi letters into English and download a clean PDF.",
 };
 
@@ -20,7 +32,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${sourceSerif.variable} antialiased`}>{children}</body>
+      <body className={`${display.variable} ${ui.variable} ${hindi.variable} antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }
